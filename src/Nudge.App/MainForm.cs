@@ -41,7 +41,7 @@ sealed class MainForm : Form
     readonly Button btnJiggle = Toggle();
     readonly NumericUpDown numInterval = Num(1, 86_400_000, 1000, 110);
     readonly ComboBox cmbUnit = Combo(90, "milliseconds", "seconds", "minutes");
-    readonly Label lblPreview = new() { AutoSize = true, ForeColor = SystemColors.GrayText };
+    readonly Label lblPreview = new() { AutoSize = true, ForeColor = SystemColors.GrayText, Font = Ui.Body(11f, FontStyle.Bold) };
     readonly NumericUpDown numJPixels = Num(1, 200, 2, 70);
     readonly NumericUpDown numJInterval = Num(1, 86_400, 30, 80);
 
@@ -80,6 +80,9 @@ sealed class MainForm : Form
     internal readonly TextBox txtHkAdd = new() { Width = 110 };
 
     readonly Label lblStatus = new() { AutoSize = true, Padding = new Padding(0, 4, 0, 0) };
+    readonly PulseDot _pulse = new();
+    readonly Label lblState = new() { AutoSize = true, Font = Ui.Body(11f) };
+    RoundedCard? _clickCard, _jiggleCard;
     readonly Label lblClickDesc = new() { AutoSize = true };
     readonly Label lblJiggleDesc = new() { AutoSize = true };
     readonly Panel pnlClickMore = new() { AutoSize = true, Visible = false };
@@ -101,7 +104,7 @@ sealed class MainForm : Form
         Icon = _iconIdle;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
-        Font = new Font("Segoe UI", 11f);
+        Font = Ui.Body(11.5f);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
 
@@ -182,13 +185,14 @@ sealed class MainForm : Form
         {
             FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(540, 0),
-            Padding = new Padding(16, 12, 16, 12), Margin = new Padding(0, 0, 0, 12), Tag = "card",
+            Padding = new Padding(22, 16, 18, 16), Margin = new Padding(0, 0, 0, 14), Tag = "card",
         };
-        var head = new TableLayoutPanel { ColumnCount = 2, RowCount = 1, Width = 508, Height = 60 };
+        (toggle == btnClick ? ref _clickCard : ref _jiggleCard) = card;
+        var head = new TableLayoutPanel { ColumnCount = 2, RowCount = 1, Width = 500, Height = 64, Margin = new Padding(0, 0, 0, 6) };
         head.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         head.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
-        var t = new Label { Text = title, AutoSize = true, Font = new Font("Segoe UI", 16f, FontStyle.Bold) };
-        var h = new Label { Text = hotkeyHint, AutoSize = true, Tag = "hint" };
+        var t = new Label { Text = title, AutoSize = true, Font = Ui.Display(17f, FontStyle.Bold), Margin = new Padding(0, 2, 0, 0) };
+        var h = new Label { Text = hotkeyHint, AutoSize = true, Tag = "hint", Font = Ui.Body(10f) };
         head.Controls.Add(Stack(t, h), 0, 0);
         head.Controls.Add(toggle, 1, 0);
         card.Controls.Add(head);
@@ -201,11 +205,18 @@ sealed class MainForm : Form
         var advanced = new Button { Text = "Advanced ⚙", AutoSize = true, Name = "btnAdvanced" };
         advanced.Click += (_, _) => ShowAdvanced();
 
-        var top = new TableLayoutPanel { Width = 540, Height = 44, ColumnCount = 2, Margin = new Padding(0, 0, 0, 6) };
+        var top = new TableLayoutPanel { Width = 548, Height = 52, ColumnCount = 4, Margin = new Padding(0, 0, 0, 8) };
+        top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        top.Controls.Add(new Label { Text = "Nudge", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) }, 0, 0);
-        top.Controls.Add(advanced, 1, 0);
+        top.Controls.Add(new Label { Text = "Nudge", AutoSize = true, Font = Ui.Display(24f, FontStyle.Bold), Margin = new Padding(0, 0, 10, 0) }, 0, 0);
+        top.Controls.Add(_pulse, 1, 0);
+        top.Controls.Add(lblState, 2, 0);
+        top.Controls.Add(advanced, 3, 0);
+        _pulse.Margin = new Padding(0, 14, 4, 0);
+        lblState.Margin = new Padding(0, 16, 0, 0);
+        advanced.Margin = new Padding(0, 10, 0, 0);
 
         // click card
         var clickMore = Stack(
@@ -495,6 +506,12 @@ sealed class MainForm : Form
         }
 
         bool anyOn = _clickOn || _jiggleOn;
+        _pulse.Active = anyOn;
+        lblState.Text = _countdown.Enabled ? "Starting…" : !anyOn ? "Off"
+            : st == EngineState.PausedByUser ? "Paused" : st == EngineState.OutsideSchedule ? "Waiting" : "Running";
+        lblState.ForeColor = anyOn ? Color.FromArgb(14, 159, 110) : (Dark ? Color.FromArgb(190, 190, 195) : Color.FromArgb(70, 70, 78));
+        if (_clickCard != null) _clickCard.AccentOn = _clickOn;
+        if (_jiggleCard != null) _jiggleCard.AccentOn = _jiggleOn;
         _tray.Icon = anyOn ? _iconRun : _iconIdle;
         _tray.Text = anyOn ? "Nudge: running" : "Nudge: off";
         Icon = anyOn ? _iconRun : _iconIdle;
