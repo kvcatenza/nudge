@@ -2,8 +2,6 @@
 
 A free, open-source auto-clicker and mouse jiggler for Windows. No account, no ads, no time limit.
 
-Nudge is an original project. It is not a copy of any other app.
-
 ## Features
 
 **Auto-click**
