@@ -136,10 +136,9 @@ sealed class MainForm : Form
 
     // ================= controls =================
 
-    static Button Toggle() => new()
+    static Button Toggle() => new SwitchButton
     {
-        Width = 110, Height = 48, Font = new Font("Segoe UI", 14f, FontStyle.Bold), FlatStyle = FlatStyle.Flat, Text = "OFF",
-        Anchor = AnchorStyles.Top | AnchorStyles.Right,
+        Width = 112, Height = 46, Text = "OFF", Anchor = AnchorStyles.Top | AnchorStyles.Right,
     };
 
     internal static ComboBox Combo(int width, params string[] items)
@@ -179,7 +178,7 @@ sealed class MainForm : Form
 
     Control Card(string title, string hotkeyHint, Button toggle, Control body)
     {
-        var card = new FlowLayoutPanel
+        var card = new RoundedCard
         {
             FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(540, 0),
@@ -817,7 +816,10 @@ sealed class MainForm : Form
         if (_adv != null) Theme.Apply(_adv, dark);
         // cards sit one step above the page
         foreach (var c in AllControls(this).Where(c => c.Tag as string == "card"))
+        {
             c.BackColor = dark ? Color.FromArgb(40, 40, 44) : Color.White;
+            if (c is RoundedCard rc) rc.BorderColor = dark ? Color.FromArgb(70, 70, 78) : Color.FromArgb(205, 205, 212);
+        }
         foreach (var c in AllControls(this).Where(c => InCard(c)))
             if (c is not Button and not NumericUpDown and not ComboBox and not TextBox)
                 c.BackColor = dark ? Color.FromArgb(40, 40, 44) : Color.White;
