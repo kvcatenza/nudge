@@ -51,7 +51,7 @@ public sealed class Profile
     // Jiggle
     public bool JiggleEnabled { get; set; }
     public int JiggleIntervalSec { get; set; } = 30;
-    public int JigglePixels { get; set; } = 2;
+    public int JigglePixels { get; set; } = 12;
     public bool JiggleOnlyWhenIdle { get; set; } = true;
     public int IdleThresholdSec { get; set; } = 10;
 

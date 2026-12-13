@@ -48,7 +48,15 @@ sealed class WinInputDriver : IInputDriver
     {
         GetCursorPos(out var before);
         Send(Mouse(MOUSEEVENTF_MOVE, dx, dy));
-        SetCursorPos(before.X, before.Y);
+        GetCursorPos(out var moved);
+        Thread.Sleep(150); // hold so the move can be seen
+        // glide back in small steps
+        const int steps = 6;
+        for (int i = 1; i <= steps; i++)
+        {
+            SetCursorPos(moved.X + (before.X - moved.X) * i / steps, moved.Y + (before.Y - moved.Y) * i / steps);
+            Thread.Sleep(15);
+        }
     }
 
     public void Click(ClickButton b, bool doubleClick)

@@ -484,6 +484,8 @@ sealed class MainForm : Form
                 EngineState.OutsideSchedule => "Waiting for your active hours",
                 _ => "Running",
             };
+            if (_jiggleOn && chkOnlyIdle.Checked && st == EngineState.Running)
+                state += $" (jiggle waits until you are idle for {numIdle.Value} s)";
             lblStatus.Text = $"{state}  |  clicks {_runner.Clicks}  |  jiggles {_runner.Jiggles}  |  {(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}\nEmergency stop: {_settings.StopHotkey}";
         }
         else
