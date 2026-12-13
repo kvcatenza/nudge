@@ -321,6 +321,30 @@ public class EngineTests
     }
 
     [Fact]
+    public void Update_TurnsFeaturesOnAndOffWhileRunning()
+    {
+        var (e, d) = Make(new Profile { ClickEnabled = true, IntervalMs = 100, PauseOnUserMove = false });
+        Run(e, d, T0, 300);
+        int clicks = d.Clicks;
+        Assert.True(clicks >= 3);
+
+        e.Update(new Profile { ClickEnabled = false, JiggleEnabled = true, JiggleOnlyWhenIdle = false, JiggleIntervalSec = 1, PauseOnUserMove = false }, T0.AddMilliseconds(310));
+        Run(e, d, T0.AddMilliseconds(310), 500);
+        Assert.Equal(clicks, d.Clicks);          // clicking is off now
+        Assert.Equal(1, e.JiggleCount);          // jiggle started at once
+        Assert.Equal(EngineState.Running, e.State);
+        Assert.Equal(clicks, e.ClickCount);      // counters carried on
+    }
+
+    [Fact]
+    public void Update_KeepAwakeFollowsProfile()
+    {
+        var (e, d) = Make(new Profile { KeepAwake = false });
+        e.Update(new Profile { KeepAwake = true }, T0);
+        Assert.True(d.KeepAwake);
+    }
+
+    [Fact]
     public void Stopped_DoesNothing()
     {
         var d = new FakeDriver(T0);

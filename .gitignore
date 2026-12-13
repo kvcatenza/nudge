@@ -4,3 +4,4 @@ dist/
 .vs/
 *.user
 *.tmp
+docs/green-dotter-analysis.md

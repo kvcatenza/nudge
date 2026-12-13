@@ -35,6 +35,11 @@ sealed class Runner : IDisposable
         }
     }
 
+    public void Update(Profile p)
+    {
+        lock (_gate) _engine.Update(p, DateTime.Now);
+    }
+
     public void Stop(string reason = "Stopped")
     {
         lock (_gate) _engine.Stop(reason);

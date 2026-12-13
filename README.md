@@ -20,7 +20,8 @@ Nudge is an original project. It is not a copy of any other app.
 **Safety and awake**
 - Pause when you move the mouse, resume after a few seconds.
 - Keep-awake without moving the mouse (`SetThreadExecutionState`): blocks sleep and screen-off.
-- Global hotkeys: start/stop (F6), emergency stop (F9), add a point (F7). All configurable.
+- Global hotkeys: auto-click (F6), jiggle (F7), emergency stop (F9, always on), add a point (Ctrl+Alt+P). All configurable.
+- Confirmation before very fast clicking (under 20 ms).
 
 **Everyday**
 - Profiles: save named setups and switch between them.
@@ -34,7 +35,15 @@ Command line: `--minimized`, `--start`, `--profile "Name"`, `--settings <file>`.
 
 ## Run
 
-Download or build `Nudge.exe` and double-click it. Click **Start** (a 3 s countdown lets you move the cursor away from the button), or press **F6**.
+Download or build `Nudge.exe` and double-click it.
+
+The main screen has two big switches, **Auto-click** and **Jiggle**, each with its key (F6, F7) and one main setting. Works with no setup.
+
+1. **Layer 1, main screen:** the two switches plus click speed and jiggle distance. A live line says how many clicks a second you get.
+2. **Layer 2, More options:** opens in place under each switch (button, double click, click limit, random timing, idle-only jiggle, pause on mouse move, reset to defaults).
+3. **Layer 3, Advanced:** profiles, fixed point or list of points, active hours, hotkeys, start with Windows, theme, keep-awake, import and export settings.
+
+The tray menu has the same two switches. Clicking the Auto-click switch with the mouse starts a 3 s countdown so you can move the cursor off the button.
 
 Tip: if a hotkey is taken by another app (for example another clicker), the status line says so. Pick another key in the App box.
 
@@ -64,3 +73,4 @@ pwsh tools\demo.ps1               # live check: clicks, jiggle and hotkeys again
 ## License
 
 MIT. See [LICENSE](LICENSE).
+

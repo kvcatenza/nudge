@@ -12,9 +12,15 @@ public sealed class Settings
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
     public bool StartWithWindows { get; set; }
     public bool CloseToTray { get; set; } = true;
+    /// <summary>Turns auto-click on or off.</summary>
     public string ToggleHotkey { get; set; } = "F6";
+    /// <summary>Turns jiggle on or off.</summary>
+    public string JiggleHotkey { get; set; } = "F7";
+    /// <summary>Always-on emergency stop: switches everything off.</summary>
     public string StopHotkey { get; set; } = "F9";
-    public string AddPointHotkey { get; set; } = "F7";
+    public string AddPointHotkey { get; set; } = "Ctrl+Alt+P";
+    /// <summary>Set once the user has confirmed very fast clicking, so we do not nag.</summary>
+    public bool FastClickAcknowledged { get; set; }
 
     public Profile Active() =>
         Profiles.FirstOrDefault(p => p.Name == ActiveProfile) ?? Profiles.FirstOrDefault() ?? AddDefault();

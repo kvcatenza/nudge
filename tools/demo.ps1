@@ -60,16 +60,17 @@ try {
   Pump 2500
   [Kb]::SetCursorPos(900, 600) | Out-Null
   $xs = @()
-  [Kb]::Press(0x75); 1..8 | % { Pump 500; $xs += (Pos).X }
+  [Kb]::Press(0x76); 1..8 | % { Pump 500; $xs += (Pos).X }  # F7 = jiggle toggle
   "jiggle cursor X samples (start 900, must stay 900): $($xs -join ' ')"
   # The cursor is restored after each nudge, so prove jiggle via Windows idle time instead: it must stay low.
   Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class IdleProbe { [StructLayout(LayoutKind.Sequential)] struct LII { public uint cb, t; } [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LII i); [DllImport("kernel32.dll")] static extern uint GetTickCount(); public static uint IdleMs() { var i = new LII { cb = 8 }; GetLastInputInfo(ref i); return unchecked(GetTickCount() - i.t); } }'
   $idleMs = [IdleProbe]::IdleMs()
   "Windows idle time while jiggling: $idleMs ms (jiggle every 1 s, so must be < 1500)"
-  [Kb]::Press(0x75)
+  [Kb]::Press(0x76)
   if ($idleMs -gt 1500) { throw "idle timer not reset: jiggle did not happen" }
   "DEMO PASSED"
 }
 finally { if ($proc -and !$proc.HasExited) { $proc.Kill() }; $form.Close() }
+
 
 

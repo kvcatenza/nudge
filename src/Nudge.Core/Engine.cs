@@ -68,6 +68,20 @@ public sealed class Engine
         if (_p.KeepAwake) _io.SetKeepAwake(true);
     }
 
+    /// <summary>
+    /// Apply changed options to a running engine (for example one feature switched on or off).
+    /// Counters, the start time and the user-activity tracking carry on.
+    /// </summary>
+    public void Update(Profile profile, DateTime now)
+    {
+        if (State == EngineState.Stopped) return;
+        var next = profile.Clone();
+        if (next.ClickEnabled && !_p.ClickEnabled) _nextClick = now;
+        if (next.JiggleEnabled && !_p.JiggleEnabled) _nextJiggle = now;
+        if (next.KeepAwake != _p.KeepAwake) _io.SetKeepAwake(next.KeepAwake);
+        _p = next;
+    }
+
     public void Stop(string reason = "Stopped")
     {
         if (State == EngineState.Stopped) return;
