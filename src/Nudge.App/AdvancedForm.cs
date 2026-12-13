@@ -1,3 +1,4 @@
+using Krypton.Toolkit;
 using Nudge.Core;
 
 namespace Nudge.App;
@@ -18,14 +19,14 @@ sealed class AdvancedForm : Form
         MinimumSize = new Size(560, 400);
         ShowInTaskbar = false;
 
-        var btnNew = new Button { Text = "New profile", AutoSize = true };
-        var btnDel = new Button { Text = "Delete profile", AutoSize = true };
-        var btnSeqDel = new Button { Text = "Remove selected", AutoSize = true };
-        var btnSeqClear = new Button { Text = "Clear list", AutoSize = true };
-        var btnHk = new Button { Text = "Apply keys", AutoSize = true };
-        var btnExport = new Button { Text = "Export settings…", AutoSize = true };
-        var btnImport = new Button { Text = "Import settings…", AutoSize = true };
-        var btnReset = new Button { Text = "Reset everything", AutoSize = true };
+        var btnNew = new KryptonButton { Text = "New profile", AutoSize = true };
+        var btnDel = new KryptonButton { Text = "Delete profile", AutoSize = true };
+        var btnSeqDel = new KryptonButton { Text = "Remove selected", AutoSize = true };
+        var btnSeqClear = new KryptonButton { Text = "Clear list", AutoSize = true };
+        var btnHk = new KryptonButton { Text = "Apply keys", AutoSize = true };
+        var btnExport = new KryptonButton { Text = "Export settings…", AutoSize = true };
+        var btnImport = new KryptonButton { Text = "Import settings…", AutoSize = true };
+        var btnReset = new KryptonButton { Text = "Reset everything", AutoSize = true };
 
         btnNew.Click += (_, _) => _m.NewProfile();
         btnDel.Click += (_, _) => _m.DeleteProfile();
@@ -57,7 +58,7 @@ sealed class AdvancedForm : Form
 
         var col = new FlowLayoutPanel
         {
-            FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Padding = new Padding(12),
+            FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Padding = new Padding(20, 16, 12, 8),
         };
         col.Controls.Add(Group("Profiles",
             "A profile is a saved set of options. Switch between them any time.",
@@ -104,20 +105,25 @@ sealed class AdvancedForm : Form
         };
     }
 
-    static GroupBox Group(string title, string? help, params Control[] rows)
+    /// <summary>A section: a bold heading, a short plain-words help line, then the controls. No boxes.</summary>
+    static Control Group(string title, string? help, params Control[] rows)
     {
-        var g = new GroupBox
-        {
-            Text = title, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            MinimumSize = new Size(540, 0), Padding = new Padding(10, 4, 10, 8), Margin = new Padding(0, 0, 0, 8),
-        };
         var flow = new FlowLayoutPanel
         {
-            FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Top,
+            FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false,
+            Margin = new Padding(0, 0, 0, 18), Tag = "section",
         };
-        if (help != null) flow.Controls.Add(new Label { Text = help, AutoSize = true, MaximumSize = new Size(500, 0), Padding = new Padding(0, 0, 0, 4) });
+        flow.Controls.Add(new Label
+        {
+            Text = title, AutoSize = true, Font = Ui.Display(15f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 2),
+        });
+        if (help != null)
+            flow.Controls.Add(new Label
+            {
+                Text = help, AutoSize = true, MaximumSize = new Size(520, 0), Font = Ui.Body(10f),
+                Tag = "hint", Margin = new Padding(0, 0, 0, 4),
+            });
         flow.Controls.AddRange(rows);
-        g.Controls.Add(flow);
-        return g;
+        return flow;
     }
 }

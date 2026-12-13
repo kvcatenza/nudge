@@ -58,6 +58,10 @@ pwsh tools\publish.ps1 -Small     # dist\Nudge.exe, ~1 MB, needs the .NET 8 Desk
 pwsh tools\demo.ps1               # live check: clicks, jiggle and hotkeys against a test window
 ```
 
+## Libraries
+
+- [Krypton Toolkit](https://github.com/Krypton-Suite/Standard-Toolkit) (BSD-3-Clause): themed text boxes, number boxes, drop-downs, buttons.
+
 ## Layout
 
 - `src/Nudge.Core`: all logic (engine, timing, schedule, hotkey parsing, settings). No Windows dependency, fully unit-tested.
@@ -73,4 +77,5 @@ pwsh tools\demo.ps1               # live check: clicks, jiggle and hotkeys again
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
 

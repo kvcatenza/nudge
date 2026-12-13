@@ -39,6 +39,8 @@ static class Theme
     {
         foreach (Control c in cs)
         {
+            if (c.GetType().Namespace?.StartsWith("Krypton") == true) continue; // themed by the Krypton palette
+            if (c.Tag as string == "hint") { c.BackColor = back; c.ForeColor = dark ? Color.FromArgb(180, 184, 192) : Color.FromArgb(80, 86, 96); continue; }
             switch (c)
             {
                 case TextBox or NumericUpDown or ListBox:
@@ -59,3 +61,4 @@ static class Theme
         }
     }
 }
+

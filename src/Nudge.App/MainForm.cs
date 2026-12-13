@@ -1,6 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using Krypton.Toolkit;
 using Microsoft.Win32;
 using Nudge.Core;
 
@@ -39,45 +40,45 @@ sealed class MainForm : Form
     // ---- layer 1 ----
     readonly Button btnClick = Toggle();
     readonly Button btnJiggle = Toggle();
-    readonly NumericUpDown numInterval = Num(1, 86_400_000, 1000, 110);
-    readonly ComboBox cmbUnit = Combo(90, "milliseconds", "seconds", "minutes");
+    readonly KryptonNumericUpDown numInterval = Num(1, 86_400_000, 1000, 110);
+    readonly KryptonComboBox cmbUnit = Combo(90, "milliseconds", "seconds", "minutes");
     readonly Label lblPreview = new() { AutoSize = true, ForeColor = SystemColors.GrayText, Font = Ui.Body(11f, FontStyle.Bold) };
-    readonly NumericUpDown numJPixels = Num(1, 200, 2, 70);
-    readonly NumericUpDown numJInterval = Num(1, 86_400, 30, 80);
+    readonly KryptonNumericUpDown numJPixels = Num(1, 200, 2, 70);
+    readonly KryptonNumericUpDown numJInterval = Num(1, 86_400, 30, 80);
 
     // ---- layer 2 ----
-    readonly ComboBox cmbButton = Combo(110, "Left", "Right", "Middle");
-    readonly CheckBox chkDouble = new() { Text = "Double click", AutoSize = true };
-    readonly NumericUpDown numMaxClicks = Num(0, int.MaxValue, 0, 110);
-    readonly NumericUpDown numRandom = Num(0, 3_600_000, 0, 90);
-    readonly NumericUpDown numPosJitter = Num(0, 500, 0, 70);
-    readonly CheckBox chkOnlyIdle = new() { Text = "Only when I have been idle for", AutoSize = true };
-    readonly NumericUpDown numIdle = Num(0, 86_400, 10, 80);
-    readonly CheckBox chkPause = new() { Text = "Pause while I move the mouse", AutoSize = true };
+    readonly KryptonComboBox cmbButton = Combo(110, "Left", "Right", "Middle");
+    readonly KryptonCheckBox chkDouble = new() { Text = "Double click", AutoSize = true };
+    readonly KryptonNumericUpDown numMaxClicks = Num(0, int.MaxValue, 0, 110);
+    readonly KryptonNumericUpDown numRandom = Num(0, 3_600_000, 0, 90);
+    readonly KryptonNumericUpDown numPosJitter = Num(0, 500, 0, 70);
+    readonly KryptonCheckBox chkOnlyIdle = new() { Text = "Only when I have been idle for", AutoSize = true };
+    readonly KryptonNumericUpDown numIdle = Num(0, 86_400, 10, 80);
+    readonly KryptonCheckBox chkPause = new() { Text = "Pause while I move the mouse", AutoSize = true };
 
     // ---- layer 3 (owned by AdvancedForm, kept here so ReadUi/LoadUi see them) ----
-    internal readonly ComboBox cmbProfile = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
-    internal readonly TextBox txtName = new() { Width = 200 };
-    internal readonly ComboBox cmbMode = Combo(190, "Click where the cursor is", "Click one fixed point", "Click a list of points");
-    internal readonly NumericUpDown numX = Num(-32000, 32000, 0, 80);
-    internal readonly NumericUpDown numY = Num(-32000, 32000, 0, 80);
-    internal readonly Button btnPick = new() { Text = "Pick in 3 s", AutoSize = true };
-    internal readonly ListBox lstSeq = new() { Height = 90, Width = 200 };
-    internal readonly NumericUpDown numResume = Num(0, 3600, 3, 70);
-    internal readonly NumericUpDown numRuntime = Num(0, 100_000, 0, 90);
-    internal readonly CheckBox chkAwake = new() { Text = "Keep the PC and screen awake while running", AutoSize = true };
-    internal readonly CheckBox chkSched = new() { Text = "Only run during these hours", AutoSize = true };
-    internal readonly DateTimePicker dtStart = TimePick();
-    internal readonly DateTimePicker dtEnd = TimePick();
-    internal readonly CheckBox[] chkDays = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
-        .Select(d => new CheckBox { Text = d, AutoSize = true }).ToArray();
-    internal readonly ComboBox cmbTheme = Combo(150, "Follow Windows", "Light", "Dark");
-    internal readonly CheckBox chkAutostart = new() { Text = "Start with Windows (hidden in the tray)", AutoSize = true };
-    internal readonly CheckBox chkTray = new() { Text = "Closing the window keeps Nudge in the tray", AutoSize = true };
-    internal readonly TextBox txtHkClick = new() { Width = 110 };
-    internal readonly TextBox txtHkJiggle = new() { Width = 110 };
-    internal readonly TextBox txtHkStop = new() { Width = 110 };
-    internal readonly TextBox txtHkAdd = new() { Width = 110 };
+    internal readonly KryptonComboBox cmbProfile = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
+    internal readonly KryptonTextBox txtName = new() { Width = 200 };
+    internal readonly KryptonComboBox cmbMode = Combo(250, "Click where the cursor is", "Click one fixed point", "Click a list of points");
+    internal readonly KryptonNumericUpDown numX = Num(-32000, 32000, 0, 80);
+    internal readonly KryptonNumericUpDown numY = Num(-32000, 32000, 0, 80);
+    internal readonly KryptonButton btnPick = new() { Text = "Pick in 3 s", AutoSize = true };
+    internal readonly KryptonListBox lstSeq = new() { Height = 90, Width = 200 };
+    internal readonly KryptonNumericUpDown numResume = Num(0, 3600, 3, 70);
+    internal readonly KryptonNumericUpDown numRuntime = Num(0, 100_000, 0, 90);
+    internal readonly KryptonCheckBox chkAwake = new() { Text = "Keep the PC and screen awake while running", AutoSize = true };
+    internal readonly KryptonCheckBox chkSched = new() { Text = "Only run during these hours", AutoSize = true };
+    internal readonly KryptonDateTimePicker dtStart = TimePick();
+    internal readonly KryptonDateTimePicker dtEnd = TimePick();
+    internal readonly KryptonCheckBox[] chkDays = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
+        .Select(d => new KryptonCheckBox { Text = d, AutoSize = true }).ToArray();
+    internal readonly KryptonComboBox cmbTheme = Combo(150, "Follow Windows", "Light", "Dark");
+    internal readonly KryptonCheckBox chkAutostart = new() { Text = "Start with Windows (hidden in the tray)", AutoSize = true };
+    internal readonly KryptonCheckBox chkTray = new() { Text = "Closing the window keeps Nudge in the tray", AutoSize = true };
+    internal readonly KryptonTextBox txtHkClick = new() { Width = 110 };
+    internal readonly KryptonTextBox txtHkJiggle = new() { Width = 110 };
+    internal readonly KryptonTextBox txtHkStop = new() { Width = 110 };
+    internal readonly KryptonTextBox txtHkAdd = new() { Width = 110 };
 
     readonly Label lblStatus = new() { AutoSize = true, Padding = new Padding(0, 4, 0, 0) };
     readonly PulseDot _pulse = new();
@@ -129,6 +130,7 @@ sealed class MainForm : Form
         _hideFirst = opts.StartMinimized;
         _uiTimer.Tick += (_, _) => Refresh_();
         _uiTimer.Start();
+        if (opts.OpenAdvanced) Shown += (_, _) => ShowAdvanced();
         if (opts.AutoStart)
             Shown += (_, _) =>
             {
@@ -144,18 +146,18 @@ sealed class MainForm : Form
         Width = 112, Height = 46, Text = "OFF", Anchor = AnchorStyles.Top | AnchorStyles.Right,
     };
 
-    internal static ComboBox Combo(int width, params string[] items)
+    internal static KryptonComboBox Combo(int width, params string[] items)
     {
-        var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = width };
+        var c = new KryptonComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = width };
         c.Items.AddRange(items);
         c.SelectedIndex = 0;
         return c;
     }
 
-    internal static NumericUpDown Num(int min, int max, int val, int width) =>
+    internal static KryptonNumericUpDown Num(int min, int max, int val, int width) =>
         new() { Minimum = min, Maximum = max, Value = val, Width = width };
 
-    static DateTimePicker TimePick() => new()
+    static KryptonDateTimePicker TimePick() => new()
     {
         Format = DateTimePickerFormat.Custom, CustomFormat = "HH:mm", ShowUpDown = true, Width = 80,
     };
@@ -202,7 +204,7 @@ sealed class MainForm : Form
 
     void BuildLayout()
     {
-        var advanced = new Button { Text = "Advanced ⚙", AutoSize = true, Name = "btnAdvanced" };
+        var advanced = new KryptonButton { Text = "Advanced ⚙", AutoSize = true, Name = "btnAdvanced" };
         advanced.Click += (_, _) => ShowAdvanced();
 
         var top = new TableLayoutPanel { Width = 548, Height = 52, ColumnCount = 4, Margin = new Padding(0, 0, 0, 8) };
@@ -312,11 +314,11 @@ sealed class MainForm : Form
         lnkJiggleMore.LinkClicked += (_, _) => Expand(pnlJiggleMore, lnkJiggleMore);
         _countdown.Tick += (_, _) => CountdownTick();
 
-        foreach (var n in new NumericUpDown[] { numInterval, numRandom, numPosJitter, numMaxClicks, numJPixels, numJInterval, numIdle })
+        foreach (var n in new KryptonNumericUpDown[] { numInterval, numRandom, numPosJitter, numMaxClicks, numJPixels, numJInterval, numIdle })
             n.ValueChanged += (_, _) => OnOptionChanged();
         cmbUnit.SelectedIndexChanged += (_, _) => OnOptionChanged();
         cmbButton.SelectedIndexChanged += (_, _) => OnOptionChanged();
-        foreach (var c in new CheckBox[] { chkDouble, chkOnlyIdle, chkPause })
+        foreach (var c in new KryptonCheckBox[] { chkDouble, chkOnlyIdle, chkPause })
             c.CheckedChanged += (_, _) => OnOptionChanged();
         FormClosing += OnFormClosing;
     }
@@ -829,6 +831,9 @@ sealed class MainForm : Form
     void ApplyTheme()
     {
         bool dark = Dark;
+        Ui.SetPalette(dark);
+        Ui.Skin(this, dark);
+        if (_adv != null) Ui.Skin(_adv, dark);
         Theme.Apply(this, dark);
         if (_adv != null) Theme.Apply(_adv, dark);
         // cards sit one step above the page
@@ -838,7 +843,7 @@ sealed class MainForm : Form
             if (c is RoundedCard rc) rc.BorderColor = dark ? Color.FromArgb(70, 70, 78) : Color.FromArgb(205, 205, 212);
         }
         foreach (var c in AllControls(this).Where(c => InCard(c)))
-            if (c is not Button and not NumericUpDown and not ComboBox and not TextBox)
+            if (c is not Button and not KryptonNumericUpDown and not KryptonComboBox and not KryptonTextBox)
                 c.BackColor = dark ? Color.FromArgb(40, 40, 44) : Color.White;
         foreach (var l in new[] { lnkClickMore, lnkJiggleMore })
             l.LinkColor = l.ActiveLinkColor = dark ? Color.FromArgb(120, 180, 255) : Color.FromArgb(0, 80, 180);
@@ -897,3 +902,8 @@ sealed class MainForm : Form
         return Icon.FromHandle(bmp.GetHicon());
     }
 }
+
+
+
+
+

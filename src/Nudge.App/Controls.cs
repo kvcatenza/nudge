@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using Krypton.Toolkit;
 
 namespace Nudge.App;
 
@@ -19,6 +20,65 @@ static class Shapes
 
 static class Ui
 {
+    static readonly KryptonManager Manager = new();
+
+    public static void SetPalette(bool dark)
+    {
+        var env = Environment.GetEnvironmentVariable("NUDGE_PALETTE");
+        if (env != null && Enum.TryParse<PaletteMode>(env, out var forced)) { Manager.GlobalPaletteMode = forced; return; }
+        Manager.GlobalPaletteMode = dark ? PaletteMode.Microsoft365BlackDarkMode : PaletteMode.Microsoft365White;
+    }
+
+    /// <summary>Give every Krypton control the same large font, soft rounded fields and a quiet border.</summary>
+    public static void Skin(Control root, bool dark)
+    {
+        var f = Body(11.5f);
+        var fieldBack = dark ? Color.FromArgb(43, 43, 49) : Color.White;
+        var fieldEdge = dark ? Color.FromArgb(96, 96, 108) : Color.FromArgb(184, 188, 198);
+        var focusEdge = Color.FromArgb(59, 130, 246);
+        var text = dark ? Color.FromArgb(236, 236, 240) : Color.FromArgb(28, 30, 36);
+        var btnBack = dark ? Color.FromArgb(62, 62, 70) : Color.FromArgb(236, 238, 243);
+        void Box(dynamic b, dynamic o)
+        {
+            b.Color1 = fieldBack;
+            o.Color1 = fieldEdge; o.Width = 1; o.Rounding = 6; o.DrawBorders = PaletteDrawBorders.All;
+        }
+        foreach (Control c in root.Controls)
+        {
+            switch (c)
+            {
+                case KryptonTextBox t:
+                    t.StateCommon.Content.Font = f; t.StateCommon.Content.Color1 = text; Box(t.StateCommon.Back, t.StateCommon.Border);
+                    t.StateActive.Border.Color1 = fieldEdge; break;
+                case KryptonNumericUpDown n:
+                    n.StateCommon.Content.Font = f; n.StateCommon.Content.Color1 = text; Box(n.StateCommon.Back, n.StateCommon.Border);
+                    n.StateActive.Border.Color1 = fieldEdge; break;
+                case KryptonComboBox b:
+                    b.StateCommon.ComboBox.Content.Font = f; b.StateCommon.ComboBox.Content.Color1 = text;
+                    Box(b.StateCommon.ComboBox.Back, b.StateCommon.ComboBox.Border);
+                    b.StateActive.ComboBox.Border.Color1 = fieldEdge; break;
+                case KryptonCheckBox k:
+                    k.StateCommon.ShortText.Font = f; k.StateCommon.ShortText.Color1 = text;
+                    break;
+                case KryptonButton bt:
+                    bt.StateCommon.Content.ShortText.Font = f; bt.StateCommon.Content.ShortText.Color1 = text;
+                    bt.StateCommon.Back.Color1 = bt.StateCommon.Back.Color2 = btnBack;
+                    bt.StateCommon.Border.Color1 = bt.StateCommon.Border.Color2 = fieldEdge;
+                    bt.StateCommon.Border.Width = 1; bt.StateCommon.Border.Rounding = 8;
+                    // size the button to its text at the new font (Krypton measured it at the old one)
+                    bt.AutoSize = false;
+                    var sz = TextRenderer.MeasureText(bt.Values.Text, f);
+                    bt.Size = new Size(sz.Width + 34, Math.Max(36, sz.Height + 14));
+                    break;
+                case KryptonListBox l:
+                    l.StateCommon.Item.Content.ShortText.Font = f; l.StateCommon.Item.Content.ShortText.Color1 = text;
+                    Box(l.StateCommon.Back, l.StateCommon.Border); break;
+                case KryptonDateTimePicker d:
+                    d.StateCommon.Content.Font = f; d.StateCommon.Content.Color1 = text; Box(d.StateCommon.Back, d.StateCommon.Border); break;
+            }
+            if (c.HasChildren) Skin(c, dark);
+        }
+    }
     static readonly bool HasVariable = FontFamily.Families.Any(f => f.Name == "Segoe UI Variable Text");
     static readonly bool HasDisplay = FontFamily.Families.Any(f => f.Name == "Segoe UI Variable Display");
     public static Font Body(float pt, FontStyle s = FontStyle.Regular) =>
@@ -166,3 +226,14 @@ sealed class SwitchButton : Button
     protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
     protected override void OnBackColorChanged(EventArgs e) { base.OnBackColorChanged(e); Invalidate(); }
 }
+
+
+
+
+
+
+
+
+
+
+
